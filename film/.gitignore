@@ -1,0 +1,3 @@
+# 書き出した動画 (scene.py → sound.py → post.py で再生成)
+out/
+__pycache__/

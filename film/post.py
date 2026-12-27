@@ -49,7 +49,7 @@ if '--still' in sys.argv:
     for t in sys.argv[-1].split(','): frame(int(float(t)*FPS)).save(f'{out}_{float(t):05.2f}.png')
 else:
     from multiprocessing import Pool
-    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',wav,'-c:v','libx264','-crf','16','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',wav,'-c:v','libx264','-crf','22','-preset','slow','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
     with Pool(4) as q:
         for f in q.imap(frame,range(24*FPS),chunksize=8): p.stdin.write(f.tobytes())
     p.stdin.close(); print('ffmpeg',p.wait())
