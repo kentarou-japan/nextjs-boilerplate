@@ -335,7 +335,7 @@ pl=B(); pl.lathe([(.001,-.13),(.1,-.13),(.125,.0),(.12,.1),(.07,.15),(.001,.155)
 def lanterns(t0,t):   # t: 打ち上げからの秒
     if t<=0: SKY.set(np.full((420,3),-50.)); return
     r=2+15*np.sqrt(sa[:,0]); an=sa[:,1]*6.283; st=sa[:,2]*4.2+r*.05; u=np.maximum(0,t-st); z=1.0+u*(1.3+1.1*sa[:,3])+.12*u*u
-    P=np.stack([r*np.cos(an)*(1+.02*u)+.3*np.sin(u+sa[:,4]*6),r*np.sin(an)*.8+3+.3*np.cos(u*.8+sa[:,4]*9),z],1); P[u<=0]=(0,0,-50); SKY.set(P)
+    P=np.stack([r*np.cos(an)*(1+.02*u)+.3*np.sin(u+sa[:,4]*6),r*np.sin(an)*.8+3+.3*np.cos(u*.8+sa[:,4]*9),z],1); P[u<=0]=(0,0,-50); SKY.P=P; SKY.set(P)
 
 # ---------- 光とカメラ ----------
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; n,l=w.node_tree.nodes,w.node_tree.links; bg=n['Background']; tc=n.new('ShaderNodeTexCoord'); sp=n.new('ShaderNodeSeparateXYZ'); l.new(tc.outputs['Generated'],sp.inputs[0]); cr=n.new('ShaderNodeValToRGB'); l.new(sp.outputs[2],cr.inputs[0]); l.new(cr.outputs[0],bg.inputs[0]); RAMP=cr.color_ramp; RAMP.elements[0].position=.0; RAMP.elements[1].position=.55
@@ -388,6 +388,7 @@ def frame(i):
         a=back((R-d-1)/3.5) if R>d+1 else 0; w_=.14*math.sin(t*8+k)
         for A_,x in zip(arms,(-1,1)): aim(A_,V(x*.32,-.05,-1).lerp(V(x*(.75+w_),-.25,.75),clamp(a)),1+.15*clamp(a))
     snow(t,CAM.location)
+    if s==4 and t>17: P=SKY.P; P[np.linalg.norm(P-np.array(CAM.location),axis=1)<5]=(0,0,-50); SKY.set(P)   # カメラ直前のランタンは消す
 
 # ---------- render ----------
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=A.spp; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.06; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'
