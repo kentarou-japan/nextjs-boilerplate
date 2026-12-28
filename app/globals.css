@@ -1,26 +1,372 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #eef0ee;
+  --mist: #d9e0e3;
+  --ink: #1d2733;
+  --night: #17222f;
+  --midnight: #0f1720;
+  --eye: #f0a531; /* フクロウの目の橙 */
+  --eye-deep: #9a4f0c; /* 明るい地の上で使う橙 */
+  --line: #b4bfc4;
+  --serif: var(--font-serif-ja), "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --sans: var(--font-sans-ja), "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --display: var(--font-display), Didot, "Bodoni MT", Georgia, serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  background: var(--night);
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.95;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 48px;
+}
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; word-break: auto-phrase; }
+h2 { font-size: clamp(28px, 3.3vw, 46px); line-height: 1.6; letter-spacing: 0.04em; }
+h3 { font-size: 24px; line-height: 1.6; }
+p { text-wrap: pretty; }
+button, summary { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--eye); outline-offset: 4px; }
+.wrap { width: min(1100px, calc(100% - 112px)); margin-inline: auto; }
+.space { padding-block: 120px; }
+.small-note { font-size: 12px; line-height: 1.85; }
+.display-word {
+  font-family: var(--display);
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.skip {
+  position: fixed; z-index: 100; top: 0; left: 20px;
+  padding: 10px 20px; background: var(--paper);
+  transform: translateY(-120%);
+}
+.skip:focus { transform: none; }
+
+/* ---- 森の背景と紙面 ---- */
+.backdrop { position: fixed; inset: 0; z-index: -1; }
+.backdrop img { object-fit: cover; }
+.night-intro {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  height: 112px; width: min(1240px, calc(100% - 120px)); margin-inline: auto;
+  color: #e9eef0;
+}
+.night-intro p { font-family: var(--display); font-size: 29px; white-space: nowrap; }
+.night-intro em { margin-left: 12px; font-size: 26px; }
+.night-intro span { font-family: var(--serif); font-size: 14px; letter-spacing: 0.08em; }
+.journal-shell {
+  width: min(1240px, calc(100% - 120px)); margin-inline: auto;
+  position: relative; background: var(--paper);
+  box-shadow: 0 20px 80px #050a1080;
+}
+
+/* ---- ヘッダー ---- */
+.site-header {
+  position: absolute; z-index: 5; inset: 0 0 auto;
+  height: 76px; padding-inline: 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  color: #fff; border-bottom: 1px solid #ffffff38;
+}
+.brand { font-family: var(--serif); font-size: 23px; letter-spacing: 0.14em; white-space: nowrap; }
+.site-header nav { display: flex; align-items: center; gap: 28px; font-size: 13px; white-space: nowrap; }
+.site-header nav a:not(.nav-book):hover { color: var(--eye); }
+.motion-toggle { font-size: 12px; border-bottom: 1px solid #ffffff80; line-height: 1.8; }
+.motion-toggle[aria-pressed="true"] { color: var(--eye); border-color: var(--eye); }
+.nav-book { background: var(--eye); color: var(--midnight); font-weight: 700; padding: 8px 22px; transition: background 0.2s; }
+.nav-book:hover { background: #ffc265; }
+
+/* ---- ヒーロー ---- */
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  height: min(860px, calc(100svh - 112px)); min-height: 680px;
+  color: #fff; background: var(--midnight);
+}
+.hero-bg { position: absolute; inset: 0; z-index: -2; animation: drift 24s ease-in-out infinite alternate; }
+.hero-bg img { object-fit: cover; object-position: 80% 40%; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #0f1720b0, #0f172030 55%, transparent), linear-gradient(0deg, #0f1720c0, transparent 45%), linear-gradient(180deg, #0f1720a0, transparent 110px);
+}
+.hero-masthead {
+  position: absolute; z-index: -1; top: 100px; left: 32px;
+  font-family: var(--display); font-size: min(12.7vw, 164px);
+  line-height: 0.95; letter-spacing: -0.05em; color: #f2f4f1;
+}
+.hero h1 {
+  position: absolute; left: 44px; top: 37%;
+  font-size: clamp(34px, 4.1vw, 56px); line-height: 1.6; letter-spacing: 0.08em;
+}
+.hero h1 span { display: block; animation: rise 1s 0.15s both; }
+.hero h1 span + span { animation-delay: 0.45s; }
+.hero-caption { position: absolute; left: 46px; bottom: 92px; font-size: 15px; }
+.hero-discover { display: inline-flex; gap: 48px; margin-top: 18px; padding-bottom: 4px; border-bottom: 1px solid #ffffffa0; font-size: 13px; }
+.hero-discover:hover { color: var(--eye); border-color: var(--eye); }
+.hero-bottom {
+  position: absolute; inset: auto 0 0; min-height: 62px; padding: 8px 46px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: var(--eye); color: var(--midnight); font-size: 14px; font-weight: 700;
+}
+.hero-bottom b { font-family: var(--display); font-size: 32px; font-weight: 500; line-height: 1; }
+.hero-bottom span { white-space: nowrap; }
+
+.marquee { overflow: hidden; background: var(--night); color: #d5dee2; padding-block: 16px; }
+.marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+.marquee span { font-family: var(--display); font-size: clamp(28px, 3.4vw, 46px); line-height: 1.2; white-space: nowrap; }
+
+/* ---- 導入 ---- */
+.intro { display: grid; grid-template-columns: 1fr 1.1fr; gap: 8%; }
+.intro-copy > p + p { margin-top: 20px; }
+.intro-copy > p { font-size: 16px; }
+.fact-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+.fact-row dt { font-family: var(--serif); font-size: 21px; }
+.fact-row dd { font-size: 12px; }
+
+/* ---- タブ共通 ---- */
+.tablist { display: flex; }
+.tablist button { text-align: left; }
+.tablist b { font-family: var(--display); font-weight: 500; }
+
+/* ---- ひと晩 ---- */
+.experiences { background: var(--mist); padding-top: 110px; }
+.experience-head { margin-bottom: 44px; }
+.experience-tabs .tablist { width: min(1100px, calc(100% - 112px)); margin-inline: auto; }
+.experience-tabs .tablist button {
+  flex: 1; padding: 14px 0 18px; border-top: 1px solid #93a2aa; position: relative; font-size: 15px; color: #465563;
+}
+.experience-tabs .tablist b { font-size: 32px; line-height: 1.2; margin-right: 10px; }
+.experience-tabs .tablist button::before {
+  content: ""; position: absolute; top: -7px; left: 0; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--mist); border: 1px solid #5d6f7b;
+}
+.experience-tabs .tablist button[aria-selected="true"] { color: var(--ink); font-weight: 700; }
+.experience-tabs .tablist button[aria-selected="true"]::before { background: var(--eye); border: 3px solid var(--ink); }
+.experience-panel { display: grid; grid-template-columns: 1.08fr 1fr; margin-top: 28px; }
+.experience-photo { position: relative; min-height: 600px; overflow: hidden; }
+.experience-photo img { object-fit: cover; animation: settle 0.9s both; }
+.experience-copy { padding: 56px 11%; align-self: center; }
+.experience-copy .display-word { display: block; color: var(--eye-deep); font-size: clamp(72px, 9vw, 122px); transform: rotate(-6deg); margin: 0 0 40px -12px; }
+.experience-copy h3 { font-size: clamp(24px, 2.4vw, 31px); margin-bottom: 18px; }
+.experience-copy .small-note { margin-top: 22px; padding-top: 18px; border-top: 1px solid #a9b6bc; }
+
+/* ---- 静けさ ---- */
+.silence {
+  position: relative; isolation: isolate; min-height: 820px; padding-block: 90px 70px;
+  display: flex; flex-direction: column; justify-content: space-between; color: #eef2f2; background: var(--midnight);
+}
+.silence > img { z-index: -2; object-fit: cover; }
+.silence::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #0f1720e0, transparent 60%); }
+.silence-bottom { display: grid; grid-template-columns: 1.5fr 1fr; gap: 48px; align-items: end; }
+.silence .display-word { font-size: min(13.5vw, 168px); color: #c7d6de; margin-left: -8px; }
+
+/* ---- 客室 ---- */
+.rooms { background: var(--paper); }
+.rooms-heading { display: grid; grid-template-columns: 1.15fr 1fr; gap: 64px; align-items: center; margin-bottom: 60px; }
+.rooms-heading h2 { margin-bottom: 18px; }
+.huge-type { font-family: var(--display); font-size: min(12vw, 148px); line-height: 0.92; letter-spacing: -0.05em; color: var(--night); white-space: nowrap; }
+.huge-type em { color: var(--eye-deep); }
+.room-tabs .tablist button { flex: 1; padding: 14px 24px; border: 1px solid transparent; border-bottom-color: #93a2aa; }
+.room-tabs .tablist b { font-family: var(--serif); font-size: 25px; margin-right: 12px; }
+.room-tabs .tablist span { font-size: 13px; }
+.room-tabs .tablist button[aria-selected="true"] { background: #fafbfa; border-color: #93a2aa #93a2aa #fafbfa; }
+.room-panel { display: grid; grid-template-columns: 1.55fr 1fr; gap: 40px; align-items: center; padding: 48px 40px; background: #fafbfa; border: 1px solid #93a2aa; border-top: 0; }
+.section-drawing { width: 100%; height: auto; }
+.section-drawing text { font-family: var(--sans); font-size: 14px; fill: #465563; }
+.ghost { fill: none; stroke: #a4b2b9; stroke-width: 1.5; stroke-dasharray: 3 6; }
+.room-air { fill: #dde5e8; }
+.shell { fill: none; stroke: var(--ink); stroke-width: 5; }
+.ground { stroke: var(--ink); stroke-width: 2; }
+.post { stroke: #91a0a8; stroke-width: 1.5; stroke-dasharray: 2 4; }
+.perch { stroke: #70502f; stroke-width: 6; stroke-linecap: round; }
+.flight { fill: none; stroke: var(--eye-deep); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.owl-body { fill: var(--ink); }
+.owl-eye { fill: var(--eye); }
+.person { fill: #a4b2b9; }
+.room-copy h3 { margin-bottom: 14px; }
+.room-copy ul { margin-block: 20px; border-top: 1px solid var(--line); font-size: 14px; }
+.room-copy li { padding-block: 7px; border-bottom: 1px solid var(--line); }
+.room-price b { font-family: var(--display); font-weight: 500; font-size: 31px; line-height: 1.2; }
+.room-price span { display: block; font-size: 13px; }
+
+/* ---- お世話 ---- */
+.care-top { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8%; align-items: center; margin-bottom: 72px; }
+.care .display-word { font-size: min(9vw, 104px); color: var(--eye-deep); margin: 0 0 32px -5px; white-space: nowrap; }
+.care figure { background: var(--night); color: #dbe3e6; padding: 14px 14px 10px; transform: rotate(2.5deg); }
+.care figcaption { font-size: 12px; margin-top: 8px; }
+.care-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+.care-grid article { border-top: 1px solid var(--line); padding-top: 18px; }
+.care-grid span { font-size: 13px; font-weight: 700; color: var(--eye-deep); }
+.care-grid h3 { font-size: 20px; margin-block: 6px 12px; }
+.care-grid p { font-size: 14px; line-height: 1.85; }
+details { border-bottom: 1px solid var(--line); }
+summary { display: flex; justify-content: space-between; gap: 20px; padding: 20px 0; list-style: none; font-size: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "＋"; color: var(--eye-deep); }
+details[open] summary::after { content: "−"; }
+details > p { padding: 0 48px 26px 0; }
+.packing { margin-top: 60px; border-top: 1px solid var(--line); }
+
+/* ---- 日誌 ---- */
+.log { background: var(--night); color: #dbe3e6; }
+.log-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 8%; align-items: center; }
+.log .display-word { font-size: min(9.5vw, 112px); color: var(--eye); margin-bottom: 34px; white-space: nowrap; }
+.log h2 { margin-bottom: 20px; }
+.log-sheet { background: #f7f6f1; color: var(--ink); padding: 40px 42px 30px; }
+.log-title { font-family: var(--serif); font-size: 20px; padding-bottom: 16px; }
+.log-title span { font-family: var(--sans); font-size: 12px; margin-left: 10px; white-space: nowrap; }
+.log-sheet li { display: grid; grid-template-columns: 72px 1fr; align-items: baseline; padding-block: 13px; border-top: 1px solid #cfd5d4; }
+.log-sheet time { font-family: var(--display); font-size: 21px; color: var(--eye-deep); }
+
+/* ---- 飼い主 ---- */
+.owners-heading { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 52px; }
+.owners-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.owners-grid article { padding: 40px 28px 44px; background: var(--mist); }
+.owners-grid article:nth-child(2) { background: #f3cf94; }
+.owners-grid article:nth-child(3) { background: #e6cdc6; }
+.owners-grid h3 { font-size: 26px; margin-block: 4px 16px; }
+.owners-grid .where { font-size: 13px; }
+
+/* ---- アクセス ---- */
+.access { background: var(--mist); }
+.access h2 { margin-bottom: 48px; }
+.access-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.access-grid article { border-top: 1px solid #93a2aa; padding-top: 22px; }
+.access-grid h3 { margin-bottom: 10px; }
+.access-grid .small-note { margin-top: 12px; }
+
+/* ---- 予約 ---- */
+.reserve { position: relative; isolation: isolate; padding: 90px 0 0; }
+.reserve-photo { position: absolute; inset: 0 0 160px; z-index: -1; background: var(--night); }
+.reserve-photo img { object-fit: cover; object-position: 60% 60%; }
+.reserve-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0f1720b8, #0f172060 45%, transparent 75%); }
+.reserve-title { color: #fff; min-height: 440px; }
+.reserve-title .display-word { font-size: min(12.5vw, 156px); margin-left: -6px; }
+.reserve-title h2 { margin-top: 24px; }
+.booking-sheet { display: grid; grid-template-columns: 1.25fr 1fr; gap: 60px; padding: 52px; background: #fafbfa; box-shadow: 0 12px 50px #0f172030; }
+.field-label { font-size: 14px; font-weight: 700; }
+.size-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.size-options label { position: relative; cursor: pointer; }
+.size-options input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.size-options label > span { display: block; padding: 14px 16px; border: 1px solid #93a2aa; font-size: 13px; }
+.size-options b { display: block; font-family: var(--serif); font-size: 21px; font-weight: 500; }
+.size-options input:checked + span { background: var(--night); border-color: var(--night); color: #fff; }
+.size-options input:focus-visible + span { outline: 3px solid var(--eye); outline-offset: 3px; }
+.stepper-row { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 30px; }
+.stepper > div { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #93a2aa; margin-top: 8px; padding-bottom: 8px; }
+.stepper button { width: 44px; height: 44px; font-size: 18px; border: 1px solid #93a2aa; border-radius: 50%; }
+.stepper button:hover:not(:disabled) { background: var(--mist); }
+.stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+.stepper output { font-family: var(--display); font-size: 30px; line-height: 1; }
+.stepper small { font-family: var(--sans); font-size: 13px; margin-left: 4px; }
+.price b { font-family: var(--display); font-weight: 500; font-size: clamp(46px, 5vw, 62px); line-height: 1.2; margin-right: 6px; font-variant-numeric: lining-nums; }
+.book-button, .book-pending { display: block; margin-top: 22px; padding: 15px 20px; font-weight: 700; }
+.book-button { background: var(--eye); color: var(--midnight); }
+.book-button:hover { background: #ffc265; }
+.book-pending { background: var(--mist); }
+
+.faq { max-width: 860px; }
+.faq h2 { margin-bottom: 28px; }
+
+/* ---- フッター ---- */
+.site-footer { background: var(--midnight); color: #c9d4d9; padding-block: 70px 44px; }
+.footer-logo { display: block; font-family: var(--display); font-size: min(15vw, 190px); line-height: 1; letter-spacing: -0.05em; margin-left: -6px; }
+.footer-details { display: flex; justify-content: space-between; gap: 30px; margin-top: 44px; padding-top: 24px; border-top: 1px solid #ffffff30; font-size: 13px; }
+.mobile-book { display: none; }
+
+/* ---- 動き ---- */
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.05); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes settle { from { opacity: 0; transform: scale(1.05); } }
+@supports (animation-timeline: view()) {
+  [data-reveal] { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+}
+.motion-paused *, .motion-paused *::before { animation-play-state: paused !important; }
+.motion-paused [data-reveal], .motion-paused .experience-photo img { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before { animation: none !important; transition: none !important; }
+  .motion-toggle { display: none; }
+}
+
+@media (max-width: 1000px) {
+  .journal-shell, .night-intro { width: calc(100% - 48px); }
+  .wrap, .experience-tabs .tablist { width: calc(100% - 64px); }
+  .desktop-nav { display: none; }
+  .hero-bg img { object-position: 71% 40%; }
+  .room-tabs .tablist b { display: block; }
+  .care-grid { grid-template-columns: 1fr 1fr; }
+  .room-panel { grid-template-columns: 1fr; }
+  .booking-sheet { grid-template-columns: 1fr; gap: 40px; }
+}
+
+@media (max-width: 700px) {
+  body { padding-bottom: 84px; }
+  .space { padding-block: 76px; }
+  .journal-shell { width: calc(100% - 20px); }
+  .night-intro { height: 92px; flex-direction: column; justify-content: center; gap: 2px; }
+  .night-intro p { font-size: 24px; }
+  .night-intro em { font-size: 22px; margin-left: 6px; }
+  .night-intro span { font-size: 12px; }
+  .wrap, .experience-tabs .tablist { width: calc(100% - 40px); }
+  .site-header { padding-inline: 20px; height: 66px; }
+  .site-header nav { gap: 16px; }
+  .nav-book { padding: 6px 14px; }
+  .hero { min-height: 620px; height: calc(100svh - 148px); max-height: 800px; }
+  .hero-bg { top: 110px; mask-image: linear-gradient(transparent, #000 90px); }
+  .hero-bg img { object-position: 86% 50%; }
+  .hero-masthead { top: 84px; left: 16px; font-size: 18.6vw; }
+  .hero h1 { left: 20px; top: auto; bottom: 262px; font-size: clamp(29px, 8.4vw, 38px); line-height: 1.5; }
+  .hero::before { background: linear-gradient(0deg, #0f1720f0 15%, #0f172090 50%, transparent 75%); }
+  .hero-caption { left: 20px; right: 16px; bottom: 84px; font-size: 14px; }
+  .hero-bottom { padding-inline: 20px; font-size: 12px; }
+  .hero-bottom b { font-size: 25px; }
+  .intro, .experience-panel, .silence-bottom, .rooms-heading, .care-top, .log-grid, .owners-grid, .access-grid { grid-template-columns: 1fr; }
+  .intro { gap: 32px; }
+  .fact-row { gap: 10px; }
+  .fact-row dt { font-size: 18px; }
+  .experiences { padding-top: 76px; }
+  .experience-tabs .tablist b { display: block; font-size: 28px; }
+  .experience-photo { min-height: 0; aspect-ratio: 1; }
+  .experience-copy { padding: 44px 20px 60px; }
+  .silence { min-height: 700px; padding-block: 64px 48px; }
+  .silence > img { object-position: 18% 50%; }
+  .silence .display-word { font-size: 21vw; }
+  .silence-bottom { gap: 24px; }
+  .rooms-heading { gap: 28px; margin-bottom: 40px; }
+  .huge-type { font-size: 20vw; }
+  .room-tabs .tablist button { min-width: 0; padding: 12px 4px; text-align: center; }
+  .room-tabs .tablist b { display: block; font-size: 21px; margin: 0; }
+  .room-tabs .tablist span { font-size: 11px; white-space: nowrap; }
+  .room-panel { padding: 26px 16px 32px; gap: 28px; }
+  .section-drawing text { font-size: 25px; }
+  .care-top { gap: 44px; margin-bottom: 56px; }
+  .care .display-word { font-size: 15.5vw; }
+  .care-grid { gap: 28px 20px; }
+  .care-grid h3 { font-size: 18px; }
+  .log-grid { gap: 44px; }
+  .log .display-word { font-size: 18vw; }
+  .log-sheet { padding: 28px 20px 18px; }
+  .log-title span { display: block; margin: 0; }
+  .owners-heading { display: block; margin-bottom: 36px; }
+  .owners-heading p { margin-top: 16px; }
+  .reserve { padding-top: 64px; }
+  .reserve-title { min-height: 340px; }
+  .reserve-title .display-word { font-size: 16.5vw; white-space: nowrap; }
+  .reserve-photo img { object-position: 68% 50%; }
+  .booking-sheet { padding: 32px 20px; }
+  .size-options { gap: 6px; }
+  .size-options label > span { padding: 12px 10px; }
+  .stepper-row { gap: 18px; }
+  .footer-logo { font-size: 18.6vw; }
+  .footer-details { flex-direction: column; }
+  .mobile-book {
+    display: block; position: fixed; z-index: 20; inset: auto 0 0; text-align: center;
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); background: var(--eye); color: var(--midnight); font-weight: 700;
+  }
 }
